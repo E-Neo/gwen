@@ -208,8 +208,8 @@ pub fn path(id: &str, w: f64, h: f64, opts: &GeomOpts) -> Option<String> {
 
         "rightArrow" => arrow_right(w, h),
         "leftArrow" => mirror_h(&arrow_right(w, h), w),
-        "upArrow" => rotate90(&arrow_right(h, w), w, h),
-        "downArrow" => rotate270(&arrow_right(h, w), w, h),
+        "upArrow" => rotate270(&arrow_right(h, w), w, h),
+        "downArrow" => rotate90(&arrow_right(h, w), w, h),
         "leftRightArrow" => left_right_arrow(w, h),
         "upDownArrow" => rotate90(&left_right_arrow(h, w), w, h),
         "quadArrow" => quad_arrow(w, h),
