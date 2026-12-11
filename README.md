@@ -6,25 +6,28 @@ Generate clean PowerPoint decks (`.pptx`) from TOML.
 
 ### Download a release
 
-Prebuilt binaries are published on
+Prebuilt binaries for the latest version are published on
 [GitHub Releases](https://github.com/E-Neo/gwen/releases/latest):
 
-- Linux x86_64: `gwen-v0.1.0-x86_64-unknown-linux-gnu.tar.gz`
-- Windows x86_64: `gwen-v0.1.0-x86_64-pc-windows-msvc.zip`
+- Linux x86_64: `gwen-x86_64-unknown-linux-gnu.tar.gz`
+- Windows x86_64: `gwen-x86_64-pc-windows-msvc.zip`
 - macOS universal (Apple Silicon and Intel):
-  `gwen-v0.1.0-universal-apple-darwin.tar.gz`
+  `gwen-universal-apple-darwin.tar.gz`
+
+Older versions remain available from their release pages. The release tag and
+`gwen --version` identify the version you have.
 
 The Linux binary is built on Ubuntu 26.04 and needs a recent glibc. Build from
 source on older distributions.
 
-Use `x86_64-unknown-linux-gnu` on Linux and `universal-apple-darwin` on macOS
-in place of `<platform>` below.
-
 #### Linux and macOS
 
 ```sh
+platform="x86_64-unknown-linux-gnu"   # or universal-apple-darwin on macOS
 tmp="$(mktemp -d)"
-tar -xzf gwen-v0.1.0-<platform>.tar.gz -C "$tmp"
+curl -fL "https://github.com/E-Neo/gwen/releases/latest/download/gwen-$platform.tar.gz" \
+  -o "$tmp/gwen.tar.gz"
+tar -xzf "$tmp/gwen.tar.gz" -C "$tmp"
 mkdir -p ~/.local/bin
 install -m 755 "$tmp/gwen" ~/.local/bin/gwen
 rm -rf "$tmp"
@@ -44,13 +47,17 @@ xattr -d com.apple.quarantine ~/.local/bin/gwen 2>/dev/null || true
 
 #### Windows
 
-Extract the ZIP and copy `gwen.exe` into a folder on `PATH`. For a per-user
-install in PowerShell:
+Download the latest ZIP and copy `gwen.exe` into a folder on `PATH`. For a
+per-user install in PowerShell:
 
 ```powershell
-Expand-Archive gwen-v0.1.0-x86_64-pc-windows-msvc.zip -DestinationPath "$env:USERPROFILE\Downloads\gwen" -Force
+$url = "https://github.com/E-Neo/gwen/releases/latest/download/gwen-x86_64-pc-windows-msvc.zip"
+$zip = Join-Path $env:TEMP "gwen.zip"
+$dest = Join-Path $env:TEMP "gwen"
+Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+Expand-Archive $zip -DestinationPath $dest -Force
 New-Item -ItemType Directory -Force "$env:USERPROFILE\bin" | Out-Null
-Copy-Item "$env:USERPROFILE\Downloads\gwen\gwen.exe" "$env:USERPROFILE\bin\gwen.exe"
+Copy-Item (Join-Path $dest "gwen.exe") "$env:USERPROFILE\bin\gwen.exe"
 # Add %USERPROFILE%\bin to PATH, then:
 gwen --version
 ```
@@ -101,8 +108,10 @@ the clone command above before creating a project.
 Requires a recent stable Rust toolchain (edition 2024):
 
 ```sh
-cargo install --git https://github.com/E-Neo/gwen --tag v0.1.0
+cargo install --git https://github.com/E-Neo/gwen
 ```
+
+Add `--tag vX.Y.Z` to that command to pin a specific release.
 
 ### Verify the install
 

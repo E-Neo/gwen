@@ -67,7 +67,7 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          name="gwen-${GITHUB_REF_NAME}-${{ matrix.name }}"
+          name="gwen-${{ matrix.name }}"
           mkdir -p "dist/$name"
           if [ "${{ matrix.target }}" = "universal-apple-darwin" ]; then
             cp gwen "dist/$name/gwen"
@@ -81,7 +81,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $name = "gwen-${{ github.ref_name }}-${{ matrix.name }}"
+          $name = "gwen-${{ matrix.name }}"
           New-Item -ItemType Directory -Force "dist/$name" | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/gwen.exe" "dist/$name/gwen.exe"
           Copy-Item README.md, LICENSE-MIT, LICENSE-APACHE "dist/$name/"
