@@ -224,9 +224,13 @@ fn ratio_f(w: f64, h: f64) -> Option<f64> {
 /// Without a target the SVG renders at its natural size. The PNG keeps a
 /// transparent background so SVG transparency survives.
 pub fn svg_to_png(bytes: &[u8], target: Option<(f64, f64)>) -> Result<Vec<u8>, String> {
-    let mut opt = resvg::usvg::Options::default();
-    opt.fontdb_mut().load_system_fonts();
-    let tree = resvg::usvg::Tree::from_data(bytes, &opt).map_err(|e| e.to_string())?;
+    let opt = resvg::usvg::Options::default();
+    let resolver = resvg::usvg::FontdbResolver::system();
+    let resolvers = resvg::usvg::Resolvers {
+        font: &resolver,
+        ..Default::default()
+    };
+    let tree = resvg::usvg::Tree::from_data(bytes, &opt, &resolvers).map_err(|e| e.to_string())?;
     let size = tree.size();
     let (sw, sh) = (f64::from(size.width()), f64::from(size.height()));
     if sw <= 0.0 || sh <= 0.0 {
@@ -316,8 +320,10 @@ fn rasterize_image(bytes: &[u8], mime: &str, width: u32, height: u32) -> Result<
     let svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\"><image width=\"{w}\" height=\"{h}\" preserveAspectRatio=\"none\" href=\"data:{mime};base64,{encoded}\"/></svg>"
     );
-    let tree = resvg::usvg::Tree::from_data(svg.as_bytes(), &resvg::usvg::Options::default())
-        .map_err(|e| e.to_string())?;
+    let resolvers = resvg::usvg::Resolvers::default();
+    let tree =
+        resvg::usvg::Tree::from_data(svg.as_bytes(), &resvg::usvg::Options::default(), &resolvers)
+            .map_err(|e| e.to_string())?;
     let size = tree.size();
     let ow = (size.width().round() as u32).max(1);
     let oh = (size.height().round() as u32).max(1);

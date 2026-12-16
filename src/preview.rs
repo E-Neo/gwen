@@ -437,11 +437,14 @@ fn collect_layout_approximations(scene: &mut Scene, fonts: &Fonts) {
 }
 
 fn rasterize_png(svg: &str, fonts: &Fonts) -> Result<Vec<u8>> {
-    let options = usvg::Options {
-        fontdb: fonts.database(),
+    let options = usvg::Options::default();
+    let database = fonts.database();
+    let resolver = usvg::FontdbResolver::new(move || database);
+    let resolvers = usvg::Resolvers {
+        font: &resolver,
         ..Default::default()
     };
-    let tree = usvg::Tree::from_str(svg, &options)
+    let tree = usvg::Tree::from_str(svg, &options, &resolvers)
         .map_err(|e| miette!("cannot parse the generated SVG: {e}"))?;
     let size = tree.size();
     // Raster at 2x (192 dpi for a 96 dpi base) so the vision model reads
