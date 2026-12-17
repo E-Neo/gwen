@@ -1,165 +1,19 @@
 //! Semantic editor actions and their TOML mutations.
 
-use std::collections::BTreeMap;
 use std::path::Path;
 
 use miette::{Result, miette};
-use serde::{Deserialize, Deserializer};
 use serde_json::Value as Json;
 use toml_edit::{Array, ArrayOfTables, DocumentMut, InlineTable, Item, Table, Value};
 
 use crate::model::Project;
 use crate::units::Coord;
+use gwen_editor_core::Action;
 
 const EMU_PER_IN: f64 = 914_400.0;
 /// Decoded image payloads are capped at 20 MB. The HTTP body limit is larger
 /// to allow for base64 overhead.
 const MAX_IMAGE_BYTES: usize = 20 * 1024 * 1024;
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum Action {
-    Move {
-        slide: usize,
-        indices: Vec<usize>,
-        dx: f64,
-        dy: f64,
-    },
-    Resize {
-        slide: usize,
-        index: usize,
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-    },
-    SetShape {
-        slide: usize,
-        index: usize,
-        keys: BTreeMap<String, Json>,
-    },
-    SetGeometry {
-        slide: usize,
-        index: usize,
-        /// `x`, `y`, `w` or `h`.
-        key: String,
-        /// A length with its unit (`1.25in`, `2cm`, `25mm`, `72pt`, `50%`) or
-        /// a bare EMU integer. The unit is written back as requested.
-        value: String,
-    },
-    SetParagraph {
-        slide: usize,
-        index: usize,
-        paragraph: usize,
-        text: String,
-    },
-    SetSlide {
-        slide: usize,
-        /// `None` means keep the current background, `Some(None)` clears it,
-        /// and `Some(Some(value))` sets a color string or background table.
-        #[serde(default, deserialize_with = "double_option")]
-        background: Option<Option<Json>>,
-        /// `None` means keep the current notes; an empty string clears them.
-        #[serde(default)]
-        notes: Option<String>,
-    },
-    AddText {
-        slide: usize,
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        #[serde(default)]
-        text: Option<String>,
-    },
-    AddShape {
-        slide: usize,
-        shape_type: String,
-        x: f64,
-        y: f64,
-        w: f64,
-        h: f64,
-        #[serde(default)]
-        text: Option<String>,
-    },
-    AddImage {
-        slide: usize,
-        /// Original file name; its extension chooses the media type.
-        name: String,
-        /// Base64 payload, with or without a `data:` prefix.
-        data: String,
-        #[serde(default)]
-        x: Option<f64>,
-        #[serde(default)]
-        y: Option<f64>,
-        #[serde(default)]
-        w: Option<f64>,
-        #[serde(default)]
-        h: Option<f64>,
-    },
-    ReplaceImage {
-        slide: usize,
-        index: usize,
-        name: String,
-        data: String,
-    },
-    Align {
-        slide: usize,
-        indices: Vec<usize>,
-        /// `left`, `center`, `right`, `top`, `middle` or `bottom`.
-        edge: String,
-    },
-    Distribute {
-        slide: usize,
-        indices: Vec<usize>,
-        /// `horizontal` or `vertical`.
-        axis: String,
-    },
-    DeleteShapes {
-        slide: usize,
-        indices: Vec<usize>,
-    },
-    DuplicateShapes {
-        slide: usize,
-        indices: Vec<usize>,
-    },
-    ZOrder {
-        slide: usize,
-        indices: Vec<usize>,
-        op: String,
-    },
-    AddSlide {
-        #[serde(default)]
-        after: Option<usize>,
-        #[serde(default)]
-        section: Option<usize>,
-    },
-    DeleteSlide {
-        slide: usize,
-    },
-    DuplicateSlide {
-        slide: usize,
-    },
-    MoveSlide {
-        from: usize,
-        to: usize,
-        #[serde(default)]
-        section: Option<usize>,
-    },
-    AddSection {
-        #[serde(default)]
-        after: Option<usize>,
-        #[serde(default)]
-        title: Option<String>,
-    },
-    RenameSection {
-        section: usize,
-        title: String,
-    },
-    DeleteSection {
-        section: usize,
-    },
-}
 
 #[derive(Debug, Default)]
 pub struct Outcome {
@@ -1192,13 +1046,6 @@ fn unique_media_name(dir: &Path, name: &str) -> String {
         }
     }
     unreachable!()
-}
-
-fn double_option<'de, D>(deserializer: D) -> std::result::Result<Option<Option<Json>>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    Option::<Json>::deserialize(deserializer).map(Some)
 }
 
 fn edit_main<F>(dir: &Path, f: F) -> Result<()>

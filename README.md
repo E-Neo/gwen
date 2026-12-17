@@ -144,6 +144,7 @@ gwen build <deck>        # render <deck>/target/<title>.pptx
 gwen render <deck>       # PNG previews in <deck>/target/render/ (no office suite)
 gwen render <deck> --html  # PNG previews plus target/render/index.html
 gwen edit <deck>         # interactive browser editor (localhost)
+gwen old-edit <deck>     # legacy browser editor (fallback)
 gwen clean <deck>        # remove the generated <deck>/target/ directory
 ```
 
@@ -226,9 +227,16 @@ given a `.gitignore` that ignores `target/`.
 
 ## Editing visually
 
-`gwen edit [project] [--port N] [--no-open]` starts a browser editor on
-`127.0.0.1` and renders slides with the same scene and SVG pipeline as
-`gwen render`. TOML remains the source of truth. The browser sends semantic
+`gwen edit [project] [--port N] [--no-open]` starts the browser editor on
+`127.0.0.1`. It is built with Axum, Leptos and WASM, compiles and embeds its
+frontend assets at build time, and adapts to desktop, tablet and phone layouts. The
+canvas supports mouse, pen and touch gestures, including pan, pinch zoom,
+marquee selection, and in-place text editing.
+
+`gwen old-edit [project] [--port N] [--no-open]` starts the legacy vanilla-JS
+editor as a fallback.
+
+Both editors keep TOML as the source of truth. The browser sends semantic
 actions; the server applies them with `toml_edit`, validates the project and
 re-renders before the UI is updated.
 
@@ -278,8 +286,24 @@ re-renders before the UI is updated.
   geometry stays inherited.
 - Tables can be moved but not resized or edited cell by cell yet. Persistent
   groups and master/layout editing are later phases.
-- `gwen edit` binds localhost only. It is designed for desktop, tablet and
-  phone browsers running on the same device as the gwen binary.
+- `gwen edit` and `gwen old-edit` bind localhost only. They are designed for
+  desktop, tablet and phone browsers running on the same device as the gwen
+  binary.
+
+### Building the editor frontend
+
+The new `gwen edit` frontend is in `crates/gwen-web/`; shared API types are
+in `crates/gwen-editor-core/`. `build.rs` compiles it to WASM and embeds the
+generated JS, WASM, HTML and CSS into the binary whenever those sources change.
+No generated assets are stored in the repository. Install the build
+prerequisites once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+```
+
+Then use normal `cargo build`, `cargo test` or `cargo install` commands.
 
 ## The gwen project format
 

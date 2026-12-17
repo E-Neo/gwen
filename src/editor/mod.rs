@@ -5,13 +5,13 @@
 //! action to the TOML with `toml_edit`, validates the project and re-renders.
 
 mod actions;
+mod old_server;
 mod server;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use miette::{Result, miette};
-use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::defaults::{self, Defaults};
@@ -20,8 +20,11 @@ use crate::model::{Project, Slide};
 use crate::render;
 use crate::scene;
 use crate::svg;
+use gwen_editor_core::{DeckView, ParagraphView, SectionView, ShapeView, SlideView};
 
-pub use actions::{Action, Outcome};
+pub use actions::Outcome;
+pub use gwen_editor_core::Action;
+pub use old_server::serve as serve_old;
 pub use server::serve;
 
 const HISTORY_LIMIT: usize = 100;
@@ -41,67 +44,6 @@ pub struct Editor {
 #[derive(Clone, Default)]
 struct Snapshot {
     files: BTreeMap<String, String>,
-}
-
-#[derive(Clone, Serialize)]
-struct DeckView {
-    title: String,
-    width: f64,
-    height: f64,
-    sections: Vec<SectionView>,
-    slides: Vec<SlideView>,
-}
-
-#[derive(Clone, Serialize)]
-struct SectionView {
-    title: String,
-    slides: Vec<usize>,
-}
-
-#[derive(Clone, Serialize)]
-struct SlideView {
-    index: usize,
-    file: String,
-    stem: String,
-    section: usize,
-    width: f64,
-    height: f64,
-    svg: String,
-    background: Value,
-    notes: Option<String>,
-    shapes: Vec<ShapeView>,
-}
-
-#[derive(Clone, Serialize)]
-struct ShapeView {
-    index: usize,
-    kind: String,
-    #[serde(rename = "type")]
-    ty: String,
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
-    x_raw: Option<String>,
-    y_raw: Option<String>,
-    w_raw: Option<String>,
-    h_raw: Option<String>,
-    rotate: f64,
-    flip_h: bool,
-    flip_v: bool,
-    placeholder: Option<String>,
-    move_locked: bool,
-    resize_locked: bool,
-    text: Option<String>,
-    paragraphs: Vec<ParagraphView>,
-    effective: Value,
-    image_src: Option<String>,
-}
-
-#[derive(Clone, Serialize)]
-struct ParagraphView {
-    text: String,
-    options: Value,
 }
 
 impl Editor {
