@@ -144,7 +144,6 @@ gwen build <deck>        # render <deck>/target/<title>.pptx
 gwen render <deck>       # PNG previews in <deck>/target/render/ (no office suite)
 gwen render <deck> --html  # PNG previews plus target/render/index.html
 gwen edit <deck>         # interactive browser editor (localhost)
-gwen old-edit <deck>     # legacy browser editor (fallback)
 gwen clean <deck>        # remove the generated <deck>/target/ directory
 ```
 
@@ -233,10 +232,7 @@ frontend assets at build time, and adapts to desktop, tablet and phone layouts. 
 canvas supports mouse, pen and touch gestures, including pan, pinch zoom,
 marquee selection, and in-place text editing.
 
-`gwen old-edit [project] [--port N] [--no-open]` starts the legacy vanilla-JS
-editor as a fallback.
-
-Both editors keep TOML as the source of truth. The browser sends semantic
+The editor keeps TOML as the source of truth. The browser sends semantic
 actions; the server applies them with `toml_edit`, validates the project and
 re-renders before the UI is updated.
 
@@ -286,9 +282,8 @@ re-renders before the UI is updated.
   geometry stays inherited.
 - Tables can be moved but not resized or edited cell by cell yet. Persistent
   groups and master/layout editing are later phases.
-- `gwen edit` and `gwen old-edit` bind localhost only. They are designed for
-  desktop, tablet and phone browsers running on the same device as the gwen
-  binary.
+- `gwen edit` binds localhost only. It is designed for desktop, tablet and
+  phone browsers running on the same device as the gwen binary.
 
 ### Building the editor frontend
 

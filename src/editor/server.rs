@@ -12,7 +12,6 @@ use axum::{Json, Router};
 use miette::{Result, miette};
 use serde_json::{Value, json};
 
-use super::old_server::open_browser;
 use super::{Action, Editor};
 
 const MAX_BODY: usize = 32 * 1024 * 1024;
@@ -199,6 +198,20 @@ fn app(editor: SharedEditor) -> Router {
         .fallback(fallback)
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(editor)
+}
+
+fn open_browser(url: &str) {
+    #[cfg(target_os = "linux")]
+    let command = std::process::Command::new("xdg-open").arg(url).spawn();
+    #[cfg(target_os = "macos")]
+    let command = std::process::Command::new("open").arg(url).spawn();
+    #[cfg(target_os = "windows")]
+    let command = std::process::Command::new("cmd")
+        .args(["/C", "start", "", url])
+        .spawn();
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    let command: std::io::Result<std::process::Child> = Err(std::io::Error::other("unsupported"));
+    let _ = command;
 }
 
 /// Start the new editor server. `port` 0 asks the OS for a free port.

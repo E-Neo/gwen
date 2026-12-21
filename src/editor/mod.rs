@@ -5,7 +5,6 @@
 //! action to the TOML with `toml_edit`, validates the project and re-renders.
 
 mod actions;
-mod old_server;
 mod server;
 
 use std::collections::BTreeMap;
@@ -24,7 +23,6 @@ use gwen_editor_core::{DeckView, ParagraphView, SectionView, ShapeView, SlideVie
 
 pub use actions::Outcome;
 pub use gwen_editor_core::Action;
-pub use old_server::serve as serve_old;
 pub use server::serve;
 
 const HISTORY_LIMIT: usize = 100;
