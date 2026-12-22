@@ -15,7 +15,7 @@ mod toolbar;
 
 use inspector::Inspector;
 use slides::SlidesPanel;
-use stage::{Stage, begin_text, relayout};
+use stage::{Stage, ZoomBar, begin_text, relayout};
 use state::{ActionOpts, Sheet, Ui, apply_action, boot, close_text_editor, history_action};
 use toolbar::{
     ImageInput, Presentation, ShapePicker, Toast, Toolbar, bulk, present_step, start_present,
@@ -212,6 +212,7 @@ fn App() -> impl IntoView {
     });
     let ui_resize = ui.clone();
     window_event_listener(leptos::ev::resize, move |_| {
+        ui_resize.refresh_media();
         relayout(&ui_resize);
     });
     install_viewport_listener(&ui);
@@ -224,12 +225,21 @@ fn App() -> impl IntoView {
         relayout(&ui_relayout_center);
     });
 
+    let layout_slides = ui.clone();
+    let layout_inspector = ui.clone();
+    let layout_inspector_open = ui.clone();
     view! {
         <Toolbar ui=ui.clone() />
-        <main id="workspace">
+        <main
+            id="workspace"
+            class:slides-folded=move || layout_slides.slides_folded()
+            class:inspector-folded=move || layout_inspector.inspector_folded()
+            class:inspector-open=move || layout_inspector_open.sheet.get() == Sheet::Inspector
+        >
             <SlidesPanel ui=ui.clone() />
             <section id="stage-area" aria-label="Slide canvas">
                 <Stage ui=ui.clone() />
+                <ZoomBar ui=ui.clone() />
             </section>
             <Inspector ui=ui.clone() />
             {move || {

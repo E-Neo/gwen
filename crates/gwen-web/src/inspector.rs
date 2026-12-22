@@ -777,9 +777,31 @@ pub fn Inspector(ui: Ui) -> impl IntoView {
         }
     };
 
+    let folded_attr = ui.clone();
+    let fold_click = ui.clone();
+    let fold_aria = ui.clone();
+    let fold_name = ui.clone();
+    let fold_title = ui.clone();
+    let fold_label = ui.clone();
+
     view! {
-        <aside id="inspector" class="panel" class:open=move || ui.sheet.get() == Sheet::Inspector>
-            <div class="panel-head"><span>"Properties"</span></div>
+        <aside
+            id="inspector"
+            class="panel"
+            class:open=move || ui.sheet.get() == Sheet::Inspector
+            class:folded=move || folded_attr.inspector_folded()
+        >
+            <div class="panel-head">
+                <button
+                    class="panel-fold"
+                    type="button"
+                    aria-expanded=move || (!fold_aria.inspector_folded()).to_string()
+                    aria-label=move || if fold_name.inspector_folded() { "Unfold properties sidebar" } else { "Fold properties sidebar" }
+                    title=move || if fold_title.inspector_folded() { "Unfold properties sidebar" } else { "Fold properties sidebar" }
+                    on:click=move |_| fold_click.toggle_inspector()
+                >{move || if fold_label.inspector_folded() { "‹" } else { "›" }}</button>
+                <span>"Properties"</span>
+            </div>
             <div id="inspector-body">{body}</div>
         </aside>
     }

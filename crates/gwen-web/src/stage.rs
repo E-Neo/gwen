@@ -1441,14 +1441,6 @@ pub fn Stage(ui: Ui) -> impl IntoView {
         .into_any()
     };
 
-    let zoom_ui_minus = ui.clone();
-    let zoom_ui_plus = ui.clone();
-    let zoom_ui_fit = ui.clone();
-    let zoom_label = {
-        let ui = ui.clone();
-        move || format!("{}%", (ui.zoom.get() * 100.0).round() as i32)
-    };
-
     view! {
         <div
             id="stage-wrap"
@@ -1472,21 +1464,31 @@ pub fn Stage(ui: Ui) -> impl IntoView {
                     {text_editor}
                 </div>
             </div>
-            <div id="zoom-bar">
-                <button
-                    title="Zoom out"
-                    on:click=move |_| zoom_by(&zoom_ui_minus, 1.0 / 1.15)
-                >"−"</button>
-                <span id="zoom-label">{zoom_label}</span>
-                <button
-                    title="Zoom in"
-                    on:click=move |_| zoom_by(&zoom_ui_plus, 1.15)
-                >"+"</button>
-                <button
-                    title="Fit slide"
-                    on:click=move |_| reset_zoom(&zoom_ui_fit)
-                >"Fit"</button>
-            </div>
+        </div>
+    }
+}
+
+#[component]
+pub fn ZoomBar(ui: Ui) -> impl IntoView {
+    let zoom_ui_minus = ui.clone();
+    let zoom_ui_plus = ui.clone();
+    let zoom_ui_fit = ui.clone();
+    let zoom_label = move || format!("{}%", (ui.zoom.get() * 100.0).round() as i32);
+    view! {
+        <div id="zoom-bar">
+            <button
+                title="Zoom out"
+                on:click=move |_| zoom_by(&zoom_ui_minus, 1.0 / 1.15)
+            >"−"</button>
+            <span id="zoom-label">{zoom_label}</span>
+            <button
+                title="Zoom in"
+                on:click=move |_| zoom_by(&zoom_ui_plus, 1.15)
+            >"+"</button>
+            <button
+                title="Fit slide"
+                on:click=move |_| reset_zoom(&zoom_ui_fit)
+            >"Fit"</button>
         </div>
     }
 }

@@ -73,11 +73,26 @@ pub struct TextEdit {
 pub struct SlideDragView {
     pub from: usize,
     pub pointer_id: i32,
+    pub start_x: f64,
+    pub start_y: f64,
+    pub start_scroll: i32,
+    pub pointer_type: String,
+    pub active: bool,
+    pub scrolling: bool,
+    pub target: Option<usize>,
+    pub after: bool,
+    pub section: Option<usize>,
+    pub version: u64,
+}
+
+#[derive(Debug, Clone)]
+pub struct SectionDragView {
+    pub from: usize,
+    pub pointer_id: i32,
     pub start_y: f64,
     pub active: bool,
     pub target: Option<usize>,
     pub after: bool,
-    pub section: Option<usize>,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -244,6 +259,12 @@ pub struct Ui {
     pub marquee: RwSignal<Option<Rect>>,
     pub text_edit: RwSignal<Option<TextEdit>>,
     pub slide_drag: RwSignal<Option<SlideDragView>>,
+    pub section_drag: RwSignal<Option<SectionDragView>>,
+    pub slide_click_suppress: RwSignal<Option<(usize, f64)>>,
+    pub show_slides: RwSignal<bool>,
+    pub show_inspector: RwSignal<bool>,
+    pub compact_slides: RwSignal<bool>,
+    pub compact_inspector: RwSignal<bool>,
     pub interaction: Shared<Interaction>,
     toast_version: Shared<u64>,
 }
@@ -272,6 +293,12 @@ impl Ui {
             marquee: RwSignal::new(None),
             text_edit: RwSignal::new(None),
             slide_drag: RwSignal::new(None),
+            section_drag: RwSignal::new(None),
+            slide_click_suppress: RwSignal::new(None),
+            show_slides: RwSignal::new(true),
+            show_inspector: RwSignal::new(true),
+            compact_slides: RwSignal::new(media_matches("(max-width: 700px)")),
+            compact_inspector: RwSignal::new(media_matches("(max-width: 1000px)")),
             interaction: Shared::new(Interaction::default()),
             toast_version: Shared::new(0),
         }
@@ -309,6 +336,71 @@ impl Ui {
         let was_open = self.sheet.get_untracked() == kind;
         self.sheet.set(if was_open { Sheet::None } else { kind });
     }
+
+    pub fn refresh_media(&self) {
+        let compact_slides = media_matches("(max-width: 700px)");
+        let compact_inspector = media_matches("(max-width: 1000px)");
+        self.compact_slides.set(compact_slides);
+        self.compact_inspector.set(compact_inspector);
+        match self.sheet.get_untracked() {
+            Sheet::Slides if !compact_slides => self.sheet.set(Sheet::None),
+            Sheet::Inspector if !compact_inspector => self.sheet.set(Sheet::None),
+            _ => {}
+        }
+    }
+
+    pub fn slides_folded(&self) -> bool {
+        if self.compact_slides.get() {
+            self.sheet.get() != Sheet::Slides
+        } else {
+            !self.show_slides.get()
+        }
+    }
+
+    pub fn inspector_folded(&self) -> bool {
+        if self.compact_inspector.get() {
+            self.sheet.get() != Sheet::Inspector
+        } else {
+            !self.show_inspector.get()
+        }
+    }
+
+    pub fn toggle_slides(&self) {
+        if self.compact_slides.get_untracked() {
+            self.open_sheet(Sheet::Slides);
+            return;
+        }
+        let next = !self.show_slides.get_untracked();
+        self.show_slides.set(next);
+        self.close_sheets();
+        self.relayout_after_toggle();
+    }
+
+    pub fn toggle_inspector(&self) {
+        if self.compact_inspector.get_untracked() {
+            self.open_sheet(Sheet::Inspector);
+            return;
+        }
+        let next = !self.show_inspector.get_untracked();
+        self.show_inspector.set(next);
+        self.close_sheets();
+        self.relayout_after_toggle();
+    }
+
+    fn relayout_after_toggle(&self) {
+        let ui = self.clone();
+        leptos::task::spawn_local(async move {
+            TimeoutFuture::new(0).await;
+            crate::stage::relayout(&ui);
+        });
+    }
+}
+
+fn media_matches(query: &str) -> bool {
+    web_sys::window()
+        .and_then(|window| window.match_media(query).ok().flatten())
+        .map(|media| media.matches())
+        .unwrap_or(false)
 }
 
 #[derive(Debug, Clone, Copy, Default)]

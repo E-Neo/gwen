@@ -142,6 +142,10 @@ pub enum Action {
         #[serde(default)]
         section: Option<usize>,
     },
+    MoveSection {
+        from: usize,
+        to: usize,
+    },
     AddSection {
         #[serde(default)]
         after: Option<usize>,

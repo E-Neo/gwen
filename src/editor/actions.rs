@@ -679,6 +679,34 @@ pub(crate) fn apply(dir: &Path, action: &Action) -> Result<Outcome> {
                 section: None,
             })
         }
+        Action::MoveSection { from, to } => {
+            let count = project.main.sections.len();
+            if *from >= count {
+                return Err(miette!("section {from} does not exist"));
+            }
+            if *to >= count {
+                return Err(miette!("section {to} does not exist"));
+            }
+            if from != to {
+                edit_main(dir, |doc| {
+                    let sections = sections_mut(doc)?;
+                    let table = sections.remove(*from);
+                    sections.insert(*to, table);
+                    // toml_edit serializes tables by their original document
+                    // position. Let the surrounding document order determine
+                    // where the reordered array appears.
+                    for table in sections.iter_mut() {
+                        table.set_position(None);
+                    }
+                    Ok(())
+                })?;
+            }
+            Ok(Outcome {
+                slide: None,
+                select: Vec::new(),
+                section: Some(*to),
+            })
+        }
         Action::AddSection { after, title } => {
             let at = after
                 .map(|section| (section + 1).min(project.main.sections.len()))

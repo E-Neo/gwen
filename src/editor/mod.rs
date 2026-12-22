@@ -1176,6 +1176,75 @@ mod tests {
     }
 
     #[test]
+    fn move_section_reorders_sections_and_undoes() {
+        let dir = project("move-section");
+        let mut editor = Editor::open(&dir).unwrap();
+        editor
+            .apply(&Action::AddSection {
+                after: Some(0),
+                title: Some("Second".into()),
+            })
+            .unwrap();
+        editor
+            .apply(&Action::AddSection {
+                after: Some(1),
+                title: Some("Third".into()),
+            })
+            .unwrap();
+
+        editor
+            .apply(&Action::MoveSection { from: 2, to: 0 })
+            .unwrap();
+        let project = editor.project_json();
+        let titles: Vec<&str> = project["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|section| section["title"].as_str().unwrap())
+            .collect();
+        assert_eq!(titles, ["Third", "S", "Second"], "{titles:?}");
+        assert_eq!(
+            project["sections"][1]["slides"].as_array().unwrap().len(),
+            2
+        );
+        assert_eq!(
+            project["sections"][2]["slides"].as_array().unwrap().len(),
+            0
+        );
+
+        assert!(
+            editor
+                .apply(&Action::MoveSection { from: 3, to: 0 })
+                .is_err()
+        );
+        assert!(
+            editor
+                .apply(&Action::MoveSection { from: 0, to: 3 })
+                .is_err()
+        );
+
+        editor
+            .apply(&Action::MoveSection { from: 0, to: 2 })
+            .unwrap();
+        let titles: Vec<String> = editor.project_json()["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|section| section["title"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(titles, ["S", "Second", "Third"]);
+
+        editor.undo().unwrap();
+        let titles: Vec<String> = editor.project_json()["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|section| section["title"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(titles, ["Third", "S", "Second"]);
+    }
+
+    #[test]
     fn section_drag_targets_are_addressable_after_reorder() {
         let dir = project("sections-drag");
         let mut editor = Editor::open(&dir).unwrap();

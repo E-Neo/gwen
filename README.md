@@ -265,10 +265,18 @@ re-renders before the UI is updated.
 - With nothing selected, the Properties panel edits the current slide's
   background color and speaker notes.
 - Undo/redo and auto-save are built in. There is no Save button.
-- Add text boxes, duplicate/delete shapes, change z-order, and add/duplicate/
-  delete/reorder slides.
-- Rename sections, add or delete sections, add slides to an empty section, and
-  drag slides between sections (including empty ones).
+- Fold and unfold the Slides and Properties sidebars with their edge chevron
+  buttons. Folded sidebars become narrow rails so the canvas can expand. On
+  phones the rails open the slides drawer and properties sheet.
+- Drag a slide thumbnail directly to reorder it, including between sections.
+  On touch screens, swipe a thumbnail to scroll the list; long-press and drag
+  to reorder. Keyboard users can focus a thumbnail and use Alt+Up/Down.
+- Drag a section's grip to reorder sections (or focus it and use Alt+Up/Down).
+  Rename sections, add or delete sections, and add slides to an empty section.
+- Undo/redo also covers section reordering.
+- The zoom controls sit at the bottom-right of the canvas viewport. On narrow
+  screens the Properties rail or right-side drawer leaves the zoom bar fully
+  visible beside it.
 - Press F5 (or Present) for full-screen SVG slides.
 - The Properties panel geometry fields show the unit stored in TOML and accept
   explicit units (`in`, `cm`, `mm`, `pt`, `%`) or bare EMU integers. Drag and

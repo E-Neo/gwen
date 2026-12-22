@@ -9,7 +9,7 @@ use web_sys::{Blob, HtmlInputElement, PointerEvent};
 
 use crate::api;
 use crate::state::{
-    ActionOpts, PresentationState, Sheet, Ui, apply_action, element_by_id, history_action,
+    ActionOpts, PresentationState, Ui, apply_action, element_by_id, history_action,
     reload_from_disk,
 };
 
@@ -374,8 +374,6 @@ pub fn Toolbar(ui: Ui) -> impl IntoView {
         })
         .collect_view();
 
-    let toggle_slides = ui.clone();
-    let toggle_inspector = ui.clone();
     let status = {
         let ui = ui.clone();
         move || {
@@ -404,16 +402,6 @@ pub fn Toolbar(ui: Ui) -> impl IntoView {
             <nav class="toolbar" aria-label="Editor toolbar">{toolbar}</nav>
             <div class="top-actions">
                 {status}
-                <button
-                    id="toggle-slides"
-                    class="mobile-only"
-                    on:click=move |_| toggle_slides.open_sheet(Sheet::Slides)
-                >"Slides"</button>
-                <button
-                    id="toggle-inspector"
-                    class="mobile-only"
-                    on:click=move |_| toggle_inspector.open_sheet(Sheet::Inspector)
-                >"Format"</button>
             </div>
         </header>
     }
