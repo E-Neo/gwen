@@ -960,7 +960,7 @@ checksum = "17e2ac29387b1aa07a1e448f7bb4f35b500787971e965b02842b900afa5c8f6f"
 
 [[package]]
 name = "gwen"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -991,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "gwen-editor-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -999,7 +999,7 @@ dependencies = [
 
 [[package]]
 name = "gwen-web"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "console_error_panic_hook",
